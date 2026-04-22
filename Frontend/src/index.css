@@ -1,0 +1,5 @@
+@import "tailwindcss";
+
+#CourseCard::-webkit-scrollbar {
+    display: none;
+}
