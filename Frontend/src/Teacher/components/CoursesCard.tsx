@@ -1,58 +1,75 @@
-type CourseProps = {
-  category: string
-  price?: number
-  title: string
-  teacher: string
-  duration: string
-  rating: number
-  onDelete?: () => void
-  onEdit?: () => void
+import React from "react";
+import type { Course } from "../../type/course";
+
+interface Props {
+  course: Course;
+  onDelete: () => void;
+  onEdit: () => void;
 }
 
-const CoursesCard = ({
-  category,
-  price,
-  title,
-  teacher,
-  duration,
-  rating,
+const CoursesCard: React.FC<Props> = ({
+  course,
   onDelete,
-  onEdit
-}: CourseProps) => {
+  onEdit,
+}) => {
   return (
-    <div className="bg-white rounded-2xl shadow-md p-5">
+    <div className="bg-white shadow-md p-4 rounded-lg">
 
-      <div className="flex justify-between">
-        <span className="bg-purple-100 text-purple-600 px-3 py-1 text-xs rounded-full">
-          {category}
-        </span>
+      {/* Title */}
+      <h2 className="text-xl font-bold">
+        {course.title}
+      </h2>
+       {/* Video */}
+      {course.video && (
+        <video
+          width="250"
+          controls
+          className="mt-2"
+        >
+          <source
+            src={`http://localhost:5000/${course.video}`}
+            type="video/mp4"
+          />
+        </video>
+      )}
 
-        <span className="text-green-600 font-semibold text-sm">
-          ₹{price}
-        </span>
-      </div>
 
-      <h2 className="text-lg font-bold mt-3">{title}</h2>
-
-      <p className="text-sm text-gray-600">{teacher}</p>
-      <p className="text-sm text-gray-600">{duration}</p>
-
-      <p className="text-yellow-500 mt-2">
-        ★ {rating}
+      {/* Category */}
+      <p className="text-gray-600">
+        {course.category}
       </p>
 
-      <div className="flex gap-2 mt-4">
+      {/* Duration + Price */}
+      <p>Duration: {course.duration}</p>
+      <p>Price: ₹{course.price}</p>
+
+      {/* Rating */}
+      <p>Rating: {course.rating}</p>
+
+      {/* Status */}
+      <p className="font-semibold">
+        Status: {course.status || "pending"}
+      </p>
+
+      {/* Teacher */}
+      <p>
+        Teacher: {course.teacherId?.name || "N/A"}
+      </p>
+
+     
+      {/* Buttons */}
+      <div className="flex gap-2 mt-3">
 
         <button
           onClick={onEdit}
-          className="w-full bg-blue-600 text-white py-2 rounded-xl"
+          className="bg-blue-500 text-white px-3 py-1 rounded"
         >
           Edit
         </button>
 
         <button
           onClick={onDelete}
-          className="w-full bg-red-500 text-white py-2 rounded-xl"
+          className="bg-red-500 text-white px-3 py-1 rounded"
         >
           Delete
         </button>
@@ -60,7 +77,7 @@ const CoursesCard = ({
       </div>
 
     </div>
-  )
-}
+  );
+};
 
-export default CoursesCard
+export default CoursesCard;

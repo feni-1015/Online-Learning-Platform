@@ -3,3 +3,9 @@
 #CourseCard::-webkit-scrollbar {
     display: none;
 }
+#courses::-webkit-scrollbar {
+    display: none;
+}
+#courseForm::-webkit-scrollbar {
+    display: none;
+}

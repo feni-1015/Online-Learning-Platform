@@ -1,20 +1,28 @@
 import { useState } from "react"
 import { useNavigate } from "react-router-dom"
+import axios from "axios"
 
 type Course = {
   category: string
+  description: string
   title: string
   teacher: string
   duration: string
   rating: number
   price: number
+  level: string
+  video: string
 }
 
 const CreateCourse = () => {
 
   const navigate = useNavigate()
+  const [video, setVideo] = useState<File | null>(null);
 
   const [formData, setFormData] = useState<Course>({
+    video: "",
+    level: "",
+    description: "",
     category: "",
     title: "",
     teacher: "",
@@ -23,107 +31,169 @@ const CreateCourse = () => {
     price: 0
   })
 
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleChange = (
+    e: React.ChangeEvent<HTMLInputElement>
+  ) => {
+    const { name, value } = e.target;
+
     setFormData({
       ...formData,
-      [e.target.name]: e.target.value
-    })
-  }
+      [name]:
+        name === "price" || name === "rating"
+          ? Number(value)
+          : value,
+    });
+  };
 
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault()
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
 
-    // Save course to localStorage
-    const existingCourses =
-      JSON.parse(localStorage.getItem("courses") || "[]")
+    const user = JSON.parse(
+      localStorage.getItem("user") || "{}"
+    );
 
-    existingCourses.push(formData)
+    try {
+      // Create FormData
+      const data = new FormData();
 
-    localStorage.setItem(
-      "courses",
-      JSON.stringify(existingCourses)
-    )
+      data.append("category", formData.category);
+      data.append("title", formData.title);
+      data.append("teacher", formData.teacher);
+      data.append("duration", formData.duration);
+      data.append("rating", String(formData.rating));
+      data.append("price", String(formData.price));
+      data.append("level", formData.level);
+      data.append("description", formData.description);
+      data.append("teacherId", user._id);
 
-    alert("Course Created Successfully")
+      if (video) {
+        data.append("video", video);
+      }
 
-    navigate("/teacher/courses")
-  }
+      const res = await axios.post(
+        "http://localhost:5000/api/teacher/course",
+        data,
+        {
+          headers: {
+            "Content-Type": "multipart/form-data",
+          },
+        }
+      );
+
+      if (res.status === 201 || res.status === 200) {
+        alert("Course sent for approval");
+        navigate("/teacher/courses");
+      }
+
+    } catch (error) {
+      console.error(error);
+      alert("Error creating course");
+    }
+  };
 
   return (
-    <div className="p-6">
+    <div id="courseForm" className="p-6 bg-blue-100 h-[calc(100vh-80px)] overflow-scroll">
 
-      <h1 className="text-2xl font-bold mb-6">
+      <h1 className="text-2xl font-bold mb-6 text-center">
         Create New Course
       </h1>
-
-      <form
-        onSubmit={handleSubmit}
-        className="grid grid-cols-2 gap-4 bg-white p-6 rounded-xl shadow-md"
-      >
-
-        <input
-          type="text"
-          name="category"
-          placeholder="Category"
-          onChange={handleChange}
-          required
-          className="border p-2 rounded"
-        />
-
-        <input
-          type="text"
-          name="title"
-          placeholder="Course Title"
-          onChange={handleChange}
-          required
-          className="border p-2 rounded"
-        />
-
-        <input
-          type="text"
-          name="teacher"
-          placeholder="Teacher Name"
-          onChange={handleChange}
-          required
-          className="border p-2 rounded"
-        />
-
-        <input
-          type="text"
-          name="duration"
-          placeholder="Duration (e.g. 12h)"
-          onChange={handleChange}
-          required
-          className="border p-2 rounded"
-        />
-
-        <input
-          type="number"
-          name="rating"
-          placeholder="Rating"
-          onChange={handleChange}
-          required
-          className="border p-2 rounded"
-        />
-
-        <input
-          type="number"
-          name="price"
-          placeholder="Price"
-          onChange={handleChange}
-      
-          className="border p-2 rounded"
-        />
-
-        <button
-          type="submit"
-          className="col-span-2 bg-green-500 text-white py-2 rounded-lg hover:bg-green-600"
+      <div className="flex justify-center items-center">
+        <form
+          onSubmit={handleSubmit}
+          className="flex flex-col w-1/2 m-4 bg-blue-200 rounded p-5"
         >
-          Create Course
-        </button>
 
-      </form>
+          <input
+            type="file"
+            accept="video/*"
+            className="border p-2 rounded mb-5"
+            onChange={(e) =>
+              setVideo(e.target.files?.[0] || null)
+            }
+          />
 
+          <input
+            type="text"
+            name="category"
+            placeholder="Category"
+            onChange={handleChange}
+            required
+            className="border p-2 rounded mb-5"
+          />
+
+          <input
+            type="text"
+            name="title"
+            placeholder="Course Title"
+            onChange={handleChange}
+            required
+            className="border p-2 rounded mb-5"
+          />
+          <input
+            type="text"
+            name="level"
+            placeholder="Level (Beginner / Intermediate)"
+            onChange={handleChange}
+            className="border p-2 rounded mb-5"
+          />
+
+          <textarea
+            name="description"
+            placeholder="Course Description"
+            onChange={(e) =>
+              setFormData({
+                ...formData,
+                description: e.target.value,
+              })
+            }
+            className="border p-2 rounded mb-5"
+          />
+
+          <input
+            type="text"
+            name="teacher"
+            placeholder="Teacher Name"
+            onChange={handleChange}
+            required
+            className="border p-2 rounded mb-5"
+          />
+
+          <input
+            type="text"
+            name="duration"
+            placeholder="Duration (e.g. 12h)"
+            onChange={handleChange}
+            required
+            className="border p-2 rounded mb-5"
+          />
+
+          <input
+            type="number"
+            name="rating"
+            placeholder="Rating"
+            onChange={handleChange}
+            required
+            className="border p-2 rounded mb-5"
+          />
+
+          <input
+            type="number"
+            name="price"
+            placeholder="Price"
+            onChange={handleChange}
+
+            className="border p-2 rounded mb-5"
+          />
+
+          <button
+            type="submit"
+            className="col-span-2 bg-green-500 text-white py-2 rounded-lg hover:bg-green-600"
+          >
+            Create Course
+          </button>
+
+        </form>
+      </div>
     </div>
   )
 }

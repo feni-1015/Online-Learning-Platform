@@ -1,52 +1,83 @@
-import { useState } from "react"
-import CoursesCard from "../components/CoursesCard"
-
-type Course = {
-  category: string
-  title: string
-  teacher: string
-  duration: string
-  rating: number
-  price: number
-}
+import { useEffect, useState } from "react";
+import CoursesCard from "../components/CoursesCard";
+import type { Course } from "../../type/course";
+import axios from "axios";
 
 const MyCourses = () => {
+  const [courses, setCourses] = useState<Course[]>([]);
 
-  const [courses, setCourses] = useState<Course[]>(() => {
-    const stored = localStorage.getItem("courses")
-    return stored ? JSON.parse(stored) : []
-  })
+  const [editIndex, setEditIndex] = useState<number | null>(null);
 
-  const [editIndex, setEditIndex] = useState<number | null>(null)
-  const [editData, setEditData] = useState<Course | null>(null)
+  const [editData, setEditData] =
+    useState<Course | null>(null);
 
-  // DELETE
-  const handleDelete = (index: number) => {
-    const updated = courses.filter((_, i) => i !== index)
+  // DELETE COURSE
 
-    setCourses(updated)
-    localStorage.setItem("courses", JSON.stringify(updated))
+const fetchCourses = async () => {
+  try {
+    const res = await axios.get("http://localhost:5000/api/teacher/courses");
+    setCourses(res.data);
+  } catch (error) {
+    console.log(error);
   }
+};
+  const handleDelete = async (id: string) => {
+    try {
+      await axios.delete(`http://localhost:5000/api/teacher/course/${id}`);
+      fetchCourses();
 
-  // OPEN EDIT
-  const handleEdit = (index: number) => {
-    setEditIndex(index)
-    setEditData(courses[index])
-  }
+      // update UI instantly
+      setCourses((prev) => prev.filter((c) => c._id !== id));
 
-  // UPDATE
+    } catch (error) {
+      console.log(error);
+    }
+  };
+
+  // EDIT COURSE
+  const handleEdit = (course: Course) => {
+    const index = courses.findIndex(
+      (c) => c._id === course._id
+    );
+
+    if (index !== -1) {
+      setEditIndex(index);
+      setEditData(course);
+    }
+  };
+
+  // UPDATE COURSE
   const handleUpdate = () => {
-    if (editIndex === null || !editData) return
+    if (editIndex === null || !editData) return;
 
-    const updated = [...courses]
-    updated[editIndex] = editData
+    const updated = [...courses];
+    updated[editIndex] = editData;
 
-    setCourses(updated)
-    localStorage.setItem("courses", JSON.stringify(updated))
+    setCourses(updated);
+    localStorage.setItem(
+      "courses",
+      JSON.stringify(updated)
+    );
 
-    setEditIndex(null)
-    setEditData(null)
-  }
+    setEditIndex(null);
+    setEditData(null);
+  };
+
+  // FETCH COURSES
+useEffect(() => {
+  const loadCourses = async () => {
+    try {
+      const res = await axios.get(
+        "http://localhost:5000/api/teacher/courses"
+      );
+      setCourses(res.data);
+    } catch (error) {
+      console.log(error);
+    }
+  };
+
+  loadCourses();
+}, []);
 
   return (
     <div className="p-5">
@@ -69,15 +100,21 @@ const MyCourses = () => {
               className="border p-2 w-full mb-2"
               value={editData.title}
               onChange={(e) =>
-                setEditData({ ...editData, title: e.target.value })
+                setEditData({
+                  ...editData,
+                  title: e.target.value,
+                })
               }
             />
 
             <input
               className="border p-2 w-full mb-2"
-              value={editData.teacher}
+              value={editData.category}
               onChange={(e) =>
-                setEditData({ ...editData, teacher: e.target.value })
+                setEditData({
+                  ...editData,
+                  category: e.target.value,
+                })
               }
             />
 
@@ -85,7 +122,10 @@ const MyCourses = () => {
               className="border p-2 w-full mb-2"
               value={editData.duration}
               onChange={(e) =>
-                setEditData({ ...editData, duration: e.target.value })
+                setEditData({
+                  ...editData,
+                  duration: e.target.value,
+                })
               }
             />
 
@@ -100,8 +140,8 @@ const MyCourses = () => {
 
               <button
                 onClick={() => {
-                  setEditData(null)
-                  setEditIndex(null)
+                  setEditData(null);
+                  setEditIndex(null);
                 }}
                 className="bg-gray-400 text-white w-full py-2 rounded"
               >
@@ -117,24 +157,21 @@ const MyCourses = () => {
       {/* COURSE GRID */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
 
-        {courses.map((course, index) => (
+        {courses.map((course) => (
           <CoursesCard
-            key={index}
-            category={course.category}
-            price={course.price}
-            title={course.title}
-            teacher={course.teacher}
-            duration={course.duration}
-            rating={course.rating}
-            onDelete={() => handleDelete(index)}
-            onEdit={() => handleEdit(index)}   // ✅ IMPORTANT FIX
+            key={course._id}
+            course={course}
+            onDelete={() =>
+              handleDelete(course._id)
+            }
+            onEdit={() => handleEdit(course)}
           />
         ))}
 
       </div>
 
     </div>
-  )
-}
+  );
+};
 
-export default MyCourses
+export default MyCourses;

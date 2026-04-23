@@ -6,9 +6,10 @@ import {
 
 const router = express.Router()
 
-router.get("/users", getAllUsers)
+// GET ALL USERS
+router.get("/", getAllUsers)
 
-// NEW DELETE ROUTE
-router.delete("/users/:id", deleteUser)
+// DELETE USER
+router.delete("/:id", deleteUser)
 
 export default router
