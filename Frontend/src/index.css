@@ -9,3 +9,15 @@
 #courseForm::-webkit-scrollbar {
     display: none;
 }
+#teacherCourse::-webkit-scrollbar {
+    display: none;
+}
+#studentCourses::-webkit-scrollbar {
+    display: none;
+}
+#nav::-webkit-scrollbar {
+    display: none;
+}
+#studentNavbar::-webkit-scrollbar {
+    display: none;
+}

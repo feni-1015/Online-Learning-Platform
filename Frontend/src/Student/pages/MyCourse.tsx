@@ -1,192 +1,258 @@
-import { useEffect, useState } from "react";
-import axios from "axios";
+import { useEffect, useState } from "react"
+import axios from "axios"
 
 type Course = {
-  _id: string;
-  title: string;
-  category: string;
-  duration: string;
-  video?: string;
-  status?: string;
+  _id: string
+  title: string
+  category: string
+  duration: string
+  video?: string
+  status?: string
   teacherId?: {
-    name: string;
-  };
-};
+    name: string
+  }
+}
 
 const StudentCourses = () => {
-  const [courses, setCourses] = useState<Course[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [enrolledCourses, setEnrolledCourses] = useState<string[]>([]);
+  const [courses, setCourses] = useState<Course[]>([])
+  const [loading, setLoading] = useState(true)
+  const [enrolledCourses, setEnrolledCourses] = useState<string[]>([])
 
-  const [selectedCourse, setSelectedCourse] = useState<Course | null>(null);
-  const [form, setForm] = useState(false);
+  const [selectedCourse, setSelectedCourse] = useState<Course | null>(null)
+  const [form, setForm] = useState(false)
 
   const [formData, setFormData] = useState({
+    name: "",
+    email: "",
     goal: "",
-    experience: "",
     message: "",
-  });
+  })
 
-  // FETCH COURSES + CHECK ENROLLMENT
   useEffect(() => {
     const fetchData = async () => {
       try {
-        setLoading(true);
+        setLoading(true)
 
-        const user = JSON.parse(
-          localStorage.getItem("user") || "{}"
-        );
+        const user = JSON.parse(localStorage.getItem("user") || "{}")
+        const token = localStorage.getItem("token")
 
-        // GET COURSES
         const res = await axios.get(
-          "http://localhost:5000/api/teacher/courses"
-        );
+          "http://localhost:5000/api/teacher/courses",
+          {
+            headers: {
+              Authorization: `Bearer ${token}`,
+            },
+          }
+        )
 
         const approved = res.data.filter(
-          (course: Course) =>
-            course.status === "approved"
-        );
+          (course: Course) => course.status === "approved"
+        )
 
-        // CHECK ENROLLMENT
-        const enrolledList: string[] = [];
+        const enrolledList: string[] = []
 
         for (const course of approved) {
           const check = await axios.get(
             `http://localhost:5000/api/student/is-enrolled/${user._id}/${course._id}`
-          );
+          )
 
           if (check.data.enrolled) {
-            enrolledList.push(course._id);
+            enrolledList.push(course._id)
           }
         }
 
-        setCourses(approved);
-        setEnrolledCourses(enrolledList);
+        setCourses(approved)
+        setEnrolledCourses(enrolledList)
 
-      } catch (error) {
-        console.log(error);
       } finally {
-        setLoading(false);
+        setLoading(false)
       }
-    };
+    }
 
-    fetchData();
-  }, []);
+    fetchData()
+  }, [])
 
-  // OPEN FORM
   const handleEnrollClick = (course: Course) => {
-    setSelectedCourse(course);
-    setForm(true);
-  };
+    setSelectedCourse(course)
+    setForm(true)
+  }
 
-  // CLOSE FORM
   const closeForm = () => {
-    setForm(false);
-    setSelectedCourse(null);
+    setForm(false)
+    setSelectedCourse(null)
+  }
 
-    setFormData({
-      goal: "",
-      experience: "",
-      message: "",
-    });
-  };
-
-  // HANDLE INPUT
-  const handleChange = (
-    e: React.ChangeEvent<
-      HTMLInputElement | HTMLTextAreaElement
-    >
-  ) => {
+  const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     setFormData({
       ...formData,
       [e.target.name]: e.target.value,
-    });
-  };
+    })
+  }
 
-  // ENROLL COURSE
-  const handleEnroll = async () => {
-    const user = JSON.parse(
-      localStorage.getItem("user") || "{}"
-    );
+  const enrollCourse = async (courseId: string) => {
+    const token = localStorage.getItem("token")
 
-    try {
-      await axios.post(
-        "http://localhost:5000/api/student/enroll",
-        {
-          studentId: user._id,
-          courseId: selectedCourse?._id,
-          goal: formData.goal,
-          experience: formData.experience,
-          message: formData.message,
-        }
-      );
+    await axios.post(
+      "http://localhost:5000/api/enrollment/enroll",
+      { courseId },
+      {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      }
+    )
 
-      setEnrolledCourses((prev) => [
-        ...prev,
-        selectedCourse!._id,
-      ]);
-
-      closeForm();
-
-    } catch (error) {
-      console.log(error);
-    }
-  };
+    alert("Enrollment successful")
+    closeForm()
+  }
 
   return (
-    <div className="p-6">
+    <div className="p-6 space-y-6 bg-gray-50 min-h-screen">
 
-      <h1 className="text-2xl font-bold mb-6">
-        Available Courses
-      </h1>
+      {/* HEADER */}
+      <div>
+        <h1 className="text-2xl font-bold text-gray-900">
+          Explore Courses 📚
+        </h1>
+        <p className="text-gray-500 text-sm">
+          Learn new skills and grow your career
+        </p>
+      </div>
 
-      {/* ENROLL FORM MODAL */}
+      {/* LOADING */}
+      {loading ? (
+        <p className="text-gray-500">Loading courses...</p>
+      ) : courses.length === 0 ? (
+        <p className="text-gray-500">No courses available yet.</p>
+      ) : (
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
 
+          {courses.map((course) => {
+            const isEnrolled = enrolledCourses.includes(course._id)
+
+            return (
+              <div
+                key={course._id}
+                className="group bg-white border rounded-2xl overflow-hidden shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-300 cursor-pointer"
+              >
+
+                {/* VIDEO / PREVIEW */}
+                <div className="h-44 bg-gray-100 flex items-center justify-center relative">
+
+                  {isEnrolled ? (
+                    <video controls className="w-full h-full object-cover">
+                      <source
+                        src={`http://localhost:5000/${course.video}`}
+                        type="video/mp4"
+                      />
+                    </video>
+                  ) : (
+                    <span className="text-gray-500 text-sm">
+                      🔒 Enroll to access content
+                    </span>
+                  )}
+
+                  {/* badge */}
+                  <span className={`absolute top-3 right-3 text-xs px-3 py-1 rounded-full ${
+                    isEnrolled
+                      ? "bg-green-100 text-green-600"
+                      : "bg-yellow-100 text-yellow-600"
+                  }`}>
+                    {isEnrolled ? "Enrolled" : "Locked"}
+                  </span>
+
+                </div>
+
+                {/* CONTENT */}
+                <div className="p-4 space-y-2">
+
+                  <h2 className="text-lg font-semibold text-gray-900">
+                    {course.title}
+                  </h2>
+
+                  <p className="text-sm text-gray-500">
+                    {course.category}
+                  </p>
+
+                  <p className="text-xs text-gray-500">
+                    👨‍🏫 {course.teacherId?.name}
+                  </p>
+
+                  <p className="text-xs text-gray-400">
+                    ⏱ {course.duration}
+                  </p>
+
+                  {/* BUTTON */}
+                  {isEnrolled ? (
+                    <button className="w-full mt-3 py-2 rounded-xl bg-green-500 text-white">
+                      Continue Learning
+                    </button>
+                  ) : (
+                    <button
+                      onClick={() => handleEnrollClick(course)}
+                      className="w-full mt-3 py-2 rounded-xl bg-indigo-600 text-white hover:bg-indigo-700 transition"
+                    >
+                      Enroll Now
+                    </button>
+                  )}
+
+                </div>
+
+              </div>
+            )
+          })}
+
+        </div>
+      )}
+
+      {/* MODAL */}
       {form && selectedCourse && (
         <div className="fixed inset-0 bg-black/50 flex justify-center items-center">
 
-          <div className="bg-white p-6 rounded-xl w-96">
+          <div className="bg-white p-6 rounded-2xl w-105 space-y-3">
 
-            <h2 className="text-xl font-bold mb-3">
+            <h2 className="text-xl font-semibold">
               Enroll in {selectedCourse.title}
             </h2>
 
             <input
-              type="text"
-              name="goal"
-              placeholder="Your learning goal"
-              value={formData.goal}
+              name="name"
+              placeholder="Name"
               onChange={handleChange}
-              className="border w-full p-2 mb-2 rounded"
+              className="w-full p-2 border rounded-lg"
             />
 
             <input
-              type="text"
-              name="experience"
-              placeholder="Your experience"
-              value={formData.experience}
+              name="email"
+              placeholder="Email"
               onChange={handleChange}
-              className="border w-full p-2 mb-2 rounded"
+              className="w-full p-2 border rounded-lg"
+            />
+
+            <input
+              name="goal"
+              placeholder="Goal"
+              onChange={handleChange}
+              className="w-full p-2 border rounded-lg"
             />
 
             <textarea
               name="message"
-              placeholder="Message to teacher"
-              value={formData.message}
+              placeholder="Message"
               onChange={handleChange}
-              className="border w-full p-2 mb-3 rounded"
+              className="w-full p-2 border rounded-lg"
             />
 
             <button
-              onClick={handleEnroll}
-              className="bg-green-500 text-white w-full py-2 rounded"
+              onClick={() => enrollCourse(selectedCourse._id)}
+              className="w-full bg-indigo-600 text-white py-2 rounded-xl hover:bg-indigo-700"
             >
               Submit Enrollment
             </button>
 
             <button
               onClick={closeForm}
-              className="bg-gray-400 text-white w-full py-2 mt-2 rounded"
+              className="w-full bg-gray-200 py-2 rounded-xl"
             >
               Cancel
             </button>
@@ -196,74 +262,8 @@ const StudentCourses = () => {
         </div>
       )}
 
-      {/* COURSES */}
-
-      {loading ? (
-        <p>Loading courses...</p>
-      ) : courses.length === 0 ? (
-        <p>No courses available yet.</p>
-      ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-
-          {courses.map((course) => (
-            <div
-              key={course._id}
-              className="border rounded-xl p-4 shadow-md bg-white"
-            >
-
-              {/* VIDEO */}
-
-              {enrolledCourses.includes(course._id) ? (
-                <video controls className="w-full h-40">
-                  <source
-                    src={`http://localhost:5000/${course.video}`}
-                    type="video/mp4"
-                  />
-                </video>
-              ) : (
-                <div className="h-40 flex items-center justify-center bg-gray-200">
-                  Enroll to watch video
-                </div>
-              )}
-
-              <h2 className="text-xl font-semibold mt-3">
-                {course.title}
-              </h2>
-
-              <p>
-                Category: {course.category}
-              </p>
-
-              <p>
-                Teacher: {course.teacherId?.name}
-              </p>
-
-              <p>
-                Duration: {course.duration}
-              </p>
-
-              {enrolledCourses.includes(course._id) ? (
-                <button className="bg-green-500 text-white w-full py-2 rounded">
-                  Enrolled
-                </button>
-              ) : (
-                <button
-                  onClick={() =>
-                    handleEnrollClick(course)
-                  }
-                  className="bg-blue-500 text-white w-full py-2 rounded"
-                >
-                  Enroll Now
-                </button>
-              )}
-
-            </div>
-          ))}
-
-        </div>
-      )}
     </div>
-  );
-};
+  )
+}
 
-export default StudentCourses;
+export default StudentCourses

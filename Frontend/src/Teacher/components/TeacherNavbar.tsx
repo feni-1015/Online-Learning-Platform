@@ -5,80 +5,69 @@ import Dashboard from "../pages/Dashboard"
 import MyCourses from "../pages/MyCourses"
 import Students from "../pages/Students"
 import CreateCourse from "../pages/CreateCourse"
+import Assignments from "../pages/UploadMaterial"
 
 const Teacher = () => {
 
   const navigate = useNavigate()
 
   const handleLogout = () => {
-
-    // remove stored login data
     localStorage.removeItem("token")
     localStorage.removeItem("user")
-
-    // redirect to login page
     navigate("/login")
-
   }
 
-
   return (
-    <div className="w-full">
+    <div id="courseForm" className="h-[calc(100vh-20px)] overflow-scroll bg-gray-50 w-full">
 
-      {/* Navbar */}
-      <nav className="flex bg-blue-300 p-5 items-center">
-        <div className="flex justify-between w-full">
-          <h3 className="font-medium text-xl">
-            Teacher Dashboard
-          </h3>
+      {/* Top Navbar */}
+      <nav className="sticky top-0 z-50 bg-gray-900 border-b border-gray-800 px-6 py-4 flex items-center justify-between text-gray-200">
+        {/* Left Title */}
+        <h3 className="font-semibold text-lg text-white">
+          Teacher Dashboard
+        </h3>
 
-          <div className="border rounded p-2 cursor-pointer active:scale-95 mr-5">
-            <Bell
-              size={20}
-              color="#1e2939"
-              strokeWidth={2.25}
-            />
+        {/* Right Actions */}
+        <div className="flex items-center gap-4">
+
+          {/* Notification */}
+          <div className="relative p-2 rounded-full hover:bg-gray-100 cursor-pointer transition">
+            <Bell size={20} className="text-gray-300 hover:text-white transition" />
+
+            {/* notification dot */}
+            {/* <span className="absolute top-1 right-1 w-2 h-2 bg-red-500 rounded-full"></span> */}
           </div>
-        </div>
 
-        {/* Logout Button */}
-        <button
-          onClick={handleLogout}
-          className="flex gap-2 p-2 bg-red-500 text-white rounded-xl hover:bg-red-600"
-        >
-          <LogOut size={20} />
-          Logout
-        </button>
+          {/* Logout */}
+          <button
+            onClick={handleLogout}
+            className="flex items-center gap-2 px-4 py-2 bg-red-500/90 text-white text-sm rounded-xl hover:bg-red-600 active:scale-95 transition"
+          >
+            <LogOut size={18} />
+            Logout
+          </button>
+
+        </div>
 
       </nav>
 
-      {/* Routes */}
-      <Routes>
+      {/* Page Content */}
+      <div className="p-6">
 
-        <Route
-          path="/"
-          element={<Dashboard />}
-        />
+        <Routes>
 
-        <Route
-          path="/courses"
-          element={<MyCourses />}
-        />
+          <Route path="/" element={<Dashboard />} />
+          <Route path="/courses" element={<MyCourses />} />
+          <Route path="/create-course" element={<CreateCourse />} />
+          <Route path="/students" element={<Students />} />
+          <Route path="/assignments" element={<Assignments />} />
 
-        <Route
-          path="/create-course"
-          element={<CreateCourse />}
-        />
-        
-        <Route
-          path="/students"
-          element={<Students />}
-        />
+        </Routes>
 
-      </Routes>
+      </div>
 
     </div>
   )
 }
 
-export default Teacher
+export default Teacher  

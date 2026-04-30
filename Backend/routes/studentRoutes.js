@@ -2,10 +2,11 @@ import express from "express"
 import Course from "../models/Course.js"
 import Enrollment from "../models/Enrollment.js";
 import {
-  enrollCourse,
-  getStudentEnrollments,
-  isEnrolled,
+  enrollStudent,
+  getTeacherStudents
 } from "../controllers/enrollmentController.js";
+import { getDashboardStats } from "../controllers/studentDashboardController.js";
+import authMiddleware from "../middleware/authMiddleware.js";
 
 const router = express.Router()
 
@@ -35,8 +36,9 @@ router.post("/enroll", async (req, res) => {
       studentId,
       courseId,
       message,
-      experience,
       goal,
+      name,
+      email,
     });
 
     res.json(enroll);
@@ -59,5 +61,11 @@ router.get("/is-enrolled/:studentId/:courseId", async (req, res) => {
     res.status(500).json(err.message);
   }
 });
+
+router.get(
+  "/dashboard/:studentId", 
+  authMiddleware, 
+  getDashboardStats
+);
 
 export default router

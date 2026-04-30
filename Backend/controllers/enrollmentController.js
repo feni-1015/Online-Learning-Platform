@@ -1,54 +1,65 @@
 import Enrollment from "../models/Enrollment.js";
+import Course from "../models/Course.js";
 
-// ENROLL STUDENT
-export const enrollCourse = async (req, res) => {
+export const enrollStudent = async (req, res) => {
   try {
-    const { studentId, courseId } = req.body;
+    const { courseId } = req.body;
 
-    const alreadyEnrolled = await Enrollment.findOne({
+    const studentId = req.user.id;
+
+    const course = await Course.findById(courseId);
+
+    if (!course) {
+      return res.status(404).json({
+        message: "Course not found",
+      });
+    }
+
+    const existing = await Enrollment.findOne({
       studentId,
       courseId,
     });
 
-    if (alreadyEnrolled) {
-      return res.status(400).json({ message: "Already enrolled" });
+    if (existing) {
+      return res.status(400).json({
+        message: "Already enrolled",
+      });
     }
 
     const enrollment = new Enrollment({
       studentId,
       courseId,
+      teacherId: course.teacherId,
+      paymentStatus: "paid",
     });
 
     await enrollment.save();
 
-    res.json({ message: "Enrolled successfully" });
+    res.status(201).json({
+      message: "Enrollment successful",
+      enrollment,
+    });
   } catch (error) {
-    res.status(500).json({ error: error.message });
+    res.status(500).json({
+      message: error.message,
+    });
   }
 };
 
-// GET ENROLLED COURSES FOR STUDENT
-export const getStudentEnrollments = async (req, res) => {
+export const getTeacherStudents = async (req, res) => {
   try {
-    const { studentId } = req.params;
+    const teacherId = req.user.id;
 
-    const data = await Enrollment.find({ studentId }).populate("courseId");
+    const enrollments = await Enrollment.find({
+      teacherId,
+    })
+      .populate("studentId", "name email")
+      .populate("courseId", "title");
 
-    res.json(data);
+    res.status(200).json(enrollments);
   } catch (error) {
-    res.status(500).json({ error: error.message });
-  }
-};
-
-// CHECK ENROLLMENT
-export const isEnrolled = async (req, res) => {
-  try {
-    const { studentId, courseId } = req.params;
-
-    const found = await Enrollment.findOne({ studentId, courseId });
-
-    res.json({ enrolled: !!found });
-  } catch (error) {
-    res.status(500).json({ error: error.message });
+    res.status(500).json({
+      message: error.message,
+    });
   }
 };

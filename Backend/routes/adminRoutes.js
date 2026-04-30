@@ -29,4 +29,18 @@ router.put("/course/reject/:id", async (req, res) => {
   res.json(course)
 })
 
+router.get("/reports", async (req, res) => {
+  try {
+    res.json({
+      students: 120,
+      courses: 15,
+      revenue: 50000,
+    });
+  } catch (err) {
+    res.status(500).json({
+      message: "Server error",
+    });
+  }
+});
+
 export default router

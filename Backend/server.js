@@ -9,6 +9,9 @@ import userRoutes from "./routes/userRoutes.js"
 import adminRoutes from "./routes/adminRoutes.js"
 import teacherRoutes from "./routes/teacherRoutes.js"
 import studentRoutes from "./routes/studentRoutes.js"
+import enrollmentRoutes from "./routes/enrollmentRoutes.js"
+import materialRoutes from "./routes/materialRoutes.js"
+import courseRoutes from "./routes/courseRoutes.js"
 
 dotenv.config()
 
@@ -20,7 +23,6 @@ const app = express()
 app.use(cors())
 app.use(express.json())
 
-app.use("/uploads", express.static("uploads"));
 
 // Routes
 app.use("/api/auth", authRoutes)
@@ -28,7 +30,10 @@ app.use("/api/users", userRoutes)
 app.use("/api/admin", adminRoutes)
 app.use("/api/teacher", teacherRoutes)
 app.use("/api/student", studentRoutes)
-
+app.use("/api/enrollment", enrollmentRoutes)
+app.use("/api/materials", materialRoutes)
+app.use("/uploads", express.static("uploads"))
+app.use("/api/courses", courseRoutes)
 
 // Test route
 app.get("/", (req, res) => {
