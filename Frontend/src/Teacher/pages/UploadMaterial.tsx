@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import axios, { AxiosError } from "axios";
-import { FileText, BookOpen, Download, UploadCloud } from "lucide-react";
+import { FileText, BookOpen, Download, UploadCloud, Trash2, FolderOpen } from "lucide-react";
 
 /* ---------------- TYPES ---------------- */
 
@@ -23,10 +23,11 @@ interface ApiError {
   message: string;
 }
 
-// interface MaterialResponse {
-//   success: boolean;
-//   data: Material[];
-// }
+interface MaterialResponse {
+  success: boolean;
+  data: Material[];
+  message?: string;
+}
 
 /* ---------------- COMPONENT ---------------- */
 
@@ -58,7 +59,7 @@ const UploadMaterial = () => {
           }
         );
    setCourses(coursesRes.data);
-        const materialsRes = await axios.get(
+        const materialsRes = await axios.get<MaterialResponse>(
           "http://localhost:5000/api/materials",
           {
             headers: { Authorization: `Bearer ${token}` },
@@ -69,7 +70,7 @@ const UploadMaterial = () => {
      
 
         // ✅ SAFE ACCESS
-        setMaterials(materialsRes.data);
+        setMaterials(materialsRes.data?.data || []);
       } catch (err) {
         console.log(err);
         setMaterials([]); // prevent crash
@@ -110,14 +111,14 @@ const UploadMaterial = () => {
       );
 
       // refresh
-      const res = await axios.get(
+      const res = await axios.get<MaterialResponse>(
         "http://localhost:5000/api/materials",
         {
           headers: { Authorization: `Bearer ${token}` },
         }
       );
 
-      setMaterials(res.data || []);
+      setMaterials(res.data?.data || []);
 
       setTitle("");
       setDescription("");
@@ -134,12 +135,23 @@ const UploadMaterial = () => {
   /* ---------------- DELETE ---------------- */
 
   const deleteMaterial = async (id: string) => {
-    try {
-      await axios.delete(`http://localhost:5000/api/materials/${id}`);
+    const token = localStorage.getItem("token");
+    const previous = materials;
+    setMaterials((prev) => prev.filter((m) => m._id !== id));
 
-      setMaterials((prev) => prev.filter((m) => m._id !== id));
+    try {
+      const res = await axios.delete(
+        `http://localhost:5000/api/materials/${id}`,
+        {
+          headers: { Authorization: `Bearer ${token}` },
+        }
+      );
+      console.log("Delete material response:", res.data);
     } catch (error) {
-      console.error(error);
+      console.error("Delete failed:", error);
+      setMaterials(previous);
+      const err = error as AxiosError<ApiError>;
+      alert(err.response?.data?.message || "Delete failed");
     }
   };
 
@@ -147,8 +159,37 @@ const UploadMaterial = () => {
 
   const getFileUrl = (pdfUrl?: string) => {
     if (!pdfUrl) return "#";
-    const file = pdfUrl.split("uploads/").pop();
-    return `http://localhost:5000/uploads/${file}`;
+    if (pdfUrl.startsWith("http://") || pdfUrl.startsWith("https://")) {
+      return pdfUrl;
+    }
+
+    const normalized = pdfUrl.replace(/\\/g, "/");
+    const marker = "/uploads/";
+    const idx = normalized.lastIndexOf(marker);
+    const fileName =
+      idx >= 0 ? normalized.slice(idx + marker.length) : normalized.split("/").pop();
+
+    if (!fileName) return "#";
+    return `http://localhost:5000/uploads/${encodeURIComponent(fileName)}`;
+  };
+
+  const handleDownload = async (material: Material) => {
+    try {
+      const fileUrl = getFileUrl(material.pdfUrl);
+      const response = await axios.get(fileUrl, { responseType: "blob" });
+      const blobUrl = window.URL.createObjectURL(new Blob([response.data]));
+      const link = document.createElement("a");
+      link.href = blobUrl;
+      const safeName = (material.title || "material").replace(/[^\w.-]+/g, "_");
+      link.setAttribute("download", `${safeName}.pdf`);
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      window.URL.revokeObjectURL(blobUrl);
+    } catch (error) {
+      console.error("Download failed:", error);
+      alert("Download failed");
+    }
   };
 
   /* ---------------- DRAG DROP ---------------- */
@@ -236,47 +277,70 @@ const UploadMaterial = () => {
 
         {/* LIST */}
         <div className="mt-10">
-          <h3 className="text-lg font-semibold mb-4">Uploaded Materials</h3>
-
-          <div className="grid gap-4">
-            {(materials  ??  []).map((m) => (
-              <div key={m._id} className="border p-4 rounded-xl">
-
-                <h4 className="font-semibold">{m.title}</h4>
-                <p className="text-sm text-gray-500">{m.courseId?.title}</p>
-                <p className="text-sm">{m.description}</p>
-
-                <div className="flex gap-3 mt-3">
-
-                  <a
-                    href={getFileUrl(m.pdfUrl)}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="bg-blue-600 text-white px-3 py-2 rounded-lg text-sm flex items-center gap-1"
-                  >
-                    <FileText size={16} /> View
-                  </a>
-
-                  <a
-                    href={getFileUrl(m.pdfUrl)}
-                    download
-                    className="bg-green-600 text-white px-3 py-2 rounded-lg text-sm flex items-center gap-1"
-                  >
-                    <Download size={16} /> Download
-                  </a>
-
-                  <button
-                    onClick={() => deleteMaterial(m._id)}
-                    className="bg-red-600 text-white px-3 py-2 rounded-lg text-sm"
-                  >
-                    Delete
-                  </button>
-
-                </div>
-              </div>
-            ))}
+          <div className="mb-4 flex items-center justify-between">
+            <h3 className="text-lg font-semibold">Uploaded Materials</h3>
+            <span className="rounded-full bg-blue-50 px-3 py-1 text-xs font-semibold text-blue-700">
+              {(materials ?? []).length} items
+            </span>
           </div>
 
+          {(materials ?? []).length === 0 ? (
+            <div className="rounded-2xl border border-dashed border-gray-300 bg-gray-50 p-10 text-center">
+              <FolderOpen className="mx-auto mb-3 text-gray-400" size={28} />
+              <p className="text-sm font-medium text-gray-700">No materials uploaded yet</p>
+              <p className="mt-1 text-xs text-gray-500">
+                Uploaded files will appear here for quick access and management.
+              </p>
+            </div>
+          ) : (
+            <div className="grid gap-4 md:grid-cols-2">
+              {(materials ?? []).map((m) => (
+                <div
+                  key={m._id}
+                  className="group rounded-2xl border border-gray-200 bg-white p-5 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-lg"
+                >
+                  <div className="mb-3 inline-flex items-center gap-2 rounded-full bg-sky-50 px-3 py-1 text-xs font-semibold text-sky-700">
+                    <FileText size={14} />
+                    PDF Material
+                  </div>
+
+                  <h4 className="line-clamp-1 text-base font-semibold text-gray-900">{m.title}</h4>
+                  <p className="mt-1 text-xs font-medium text-gray-500">
+                    {m.courseId?.title || "Unassigned Course"}
+                  </p>
+                  <p className="mt-3 line-clamp-2 text-sm text-gray-600">
+                    {m.description || "No description provided."}
+                  </p>
+
+                  <div className="mt-5 flex flex-wrap gap-2">
+                    <a
+                      href={getFileUrl(m.pdfUrl)}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="inline-flex items-center gap-1 rounded-lg bg-blue-600 px-3 py-2 text-xs font-semibold text-white transition hover:bg-blue-700"
+                    >
+                      <FileText size={14} /> View
+                    </a>
+
+                    <button
+                      type="button"
+                      onClick={() => handleDownload(m)}
+                      className="inline-flex items-center gap-1 rounded-lg bg-emerald-600 px-3 py-2 text-xs font-semibold text-white transition hover:bg-emerald-700"
+                    >
+                      <Download size={14} /> Download
+                    </button>
+
+                    <button
+                      onClick={() => deleteMaterial(m._id)}
+                      className="inline-flex items-center gap-1 rounded-lg bg-red-600 px-3 py-2 text-xs font-semibold text-white transition hover:bg-red-700"
+                    >
+                      <Trash2 size={14} /> Delete
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
         </div>
 
       </div>

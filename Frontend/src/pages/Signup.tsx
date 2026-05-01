@@ -48,7 +48,7 @@ const Signup = () => {
       localStorage.setItem("registeredUser", JSON.stringify(data.user))
 
       //  redirect to login page
-      navigate("/login")
+      navigate("/login", { replace: true })
     } catch (error) {
       console.log(error)
       alert("Server error")
@@ -56,13 +56,13 @@ const Signup = () => {
   }
 
   return (
-    <div className="relative min-h-screen overflow-hidden bg-gradient-to-br from-[#f0fdfa] via-[#cffafe] to-[#bfdbfe] px-4 py-10">
+    <div className="relative min-h-screen overflow-hidden bg-linear-to-br from-[#f0fdfa] via-[#cffafe] to-[#bfdbfe] px-4 py-10">
       <div className="pointer-events-none absolute -top-32 -right-20 h-72 w-72 animate-pulse rounded-full bg-cyan-300/35 blur-3xl" />
       <div className="pointer-events-none absolute -bottom-24 -left-20 h-80 w-80 animate-pulse rounded-full bg-teal-400/30 blur-3xl" />
       <div className="pointer-events-none absolute left-1/2 top-1/3 h-64 w-64 -translate-x-1/2 rounded-full bg-sky-200/40 blur-3xl" />
 
       <div className="mx-auto flex min-h-[calc(100vh-5rem)] w-full max-w-4xl items-center justify-center">
-        <div className="grid h-auto w-full overflow-hidden rounded-[28px] border border-white/55 bg-white/80 shadow-[0_35px_90px_-35px_rgba(8,65,73,0.58)] backdrop-blur-xl sm:min-h-[620px] lg:h-[620px] lg:grid-cols-2">
+        <div className="grid h-auto w-full overflow-hidden rounded-[28px] border border-white/55 bg-white/80 shadow-[0_35px_90px_-35px_rgba(8,65,73,0.58)] backdrop-blur-xl sm:min-h-155 lg:h-155 lg:grid-cols-2">
           <div className="p-6 sm:p-10">
             <h2 className="text-3xl font-black tracking-tight text-slate-800 sm:text-4xl">
               Sign up
@@ -143,7 +143,7 @@ const Signup = () => {
 
               <button
                 type="submit"
-                className="mt-2 h-11 w-full rounded-xl bg-gradient-to-r from-cyan-600 to-sky-600 font-semibold text-white shadow-lg shadow-cyan-300/40 transition hover:from-cyan-700 hover:to-sky-700 active:scale-[0.99]"
+                className="mt-2 h-11 w-full rounded-xl bg-linear-to-r from-cyan-600 to-sky-600 font-semibold text-white shadow-lg shadow-cyan-300/40 transition hover:from-cyan-700 hover:to-sky-700 active:scale-[0.99]"
               >
                 Signup
               </button>
@@ -157,7 +157,7 @@ const Signup = () => {
             </div>
           </div>
 
-          <div className="relative hidden bg-gradient-to-br from-teal-800 via-cyan-700 to-sky-700 p-8 text-white lg:flex lg:flex-col lg:justify-between">
+          <div className="relative hidden bg-linear-to-br from-teal-800 via-cyan-700 to-sky-700 p-8 text-white lg:flex lg:flex-col lg:justify-between">
             <div className="absolute right-8 top-8 h-16 w-16 rounded-2xl border border-white/30 bg-white/10 backdrop-blur-sm" />
             <div className="inline-flex w-fit rounded-full border border-white/35 px-4 py-1 text-sm font-medium tracking-wide">
               Start Learning Today

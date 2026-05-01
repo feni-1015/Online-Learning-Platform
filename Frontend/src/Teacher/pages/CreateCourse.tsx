@@ -8,7 +8,7 @@ type Course = {
   title: string;
   teacher: string;
   duration: string;
-  rating: number;
+  // rating: number;
   price: number;
   level: string;
   video: string;
@@ -26,7 +26,7 @@ const CreateCourse = () => {
     title: "",
     teacher: "",
     duration: "",
-    rating: 0,
+    // rating: 0,
     price: 0,
   });
 
@@ -57,7 +57,7 @@ const CreateCourse = () => {
         title: formData.title,
         teacher: formData.teacher,
         duration: formData.duration,
-        rating: String(formData.rating),
+        // rating: String(formData.rating),
         price: String(formData.price),
         level: formData.level,
         description: formData.description,
@@ -150,7 +150,7 @@ const CreateCourse = () => {
               className="border rounded-xl p-3 focus:ring-2 focus:ring-blue-400 outline-none"
               required
             />
-
+{/* 
             <input
               name="rating"
               type="number"
@@ -158,7 +158,7 @@ const CreateCourse = () => {
               onChange={handleChange}
               className="border rounded-xl p-3 focus:ring-2 focus:ring-blue-400 outline-none"
               required
-            />
+            /> */}
 
             <input
               name="price"

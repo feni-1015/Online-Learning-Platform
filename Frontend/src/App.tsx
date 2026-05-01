@@ -7,13 +7,28 @@ import StudentDashboard from "./pages/StudentDashboard"
 import TeacherDashboard from "./pages/TeacherDashboard"
 
 import ProtectedRoute from "./components/ProtectedRoute"
+import PublicRoute from "./components/PublicRoute"
 
 const App = () => {
   return (
     <Routes>
 
-      <Route path="/" element={<Signup />} />
-      <Route path="/login" element={<Login />} />
+      <Route
+        path="/"
+        element={
+          <PublicRoute>
+            <Signup />
+          </PublicRoute>
+        }
+      />
+      <Route
+        path="/login"
+        element={
+          <PublicRoute>
+            <Login />
+          </PublicRoute>
+        }
+      />
 
       {/*  ADMIN ONLY */}
       <Route

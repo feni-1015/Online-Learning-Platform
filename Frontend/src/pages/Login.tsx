@@ -51,13 +51,13 @@ const Login = () => {
       const role = data.user.role
 
       if (role === "admin") {
-        navigate("/admin")
+        navigate("/admin", { replace: true })
       }
       else if (role === "student") {
-        navigate("/student")
+        navigate("/student", { replace: true })
       }
       else if (role === "teacher") {
-        navigate("/teacher")
+        navigate("/teacher", { replace: true })
       }
       else {
         alert("Unknown role")
@@ -69,14 +69,14 @@ const Login = () => {
   }
 
   return (
-    <div className="relative min-h-screen overflow-hidden bg-gradient-to-br from-[#ecfeff] via-[#dbeafe] to-[#bfdbfe] px-4 py-10">
+    <div className="relative min-h-screen overflow-hidden bg-linear-to-br from-[#ecfeff] via-[#dbeafe] to-[#bfdbfe] px-4 py-10">
       <div className="pointer-events-none absolute -top-28 -left-24 h-72 w-72 animate-pulse rounded-full bg-cyan-300/45 blur-3xl" />
       <div className="pointer-events-none absolute -bottom-28 -right-20 h-80 w-80 animate-pulse rounded-full bg-blue-400/35 blur-3xl" />
       <div className="pointer-events-none absolute left-1/2 top-1/3 h-64 w-64 -translate-x-1/2 rounded-full bg-sky-200/40 blur-3xl" />
 
       <div className="mx-auto flex min-h-[calc(100vh-5rem)] w-full max-w-4xl items-center justify-center">
-        <div className="grid h-auto w-full overflow-hidden rounded-[28px] border border-white/60 bg-white/80 shadow-[0_35px_90px_-35px_rgba(8,47,73,0.58)] backdrop-blur-xl sm:min-h-[620px] lg:h-[620px] lg:grid-cols-2">
-          <div className="relative hidden bg-gradient-to-br from-sky-800 via-sky-700 to-cyan-700 p-8 text-white lg:flex lg:flex-col lg:justify-between">
+        <div className="grid h-auto w-full overflow-hidden rounded-[28px] border border-white/60 bg-white/80 shadow-[0_35px_90px_-35px_rgba(8,47,73,0.58)] backdrop-blur-xl sm:min-h-155 lg:h-155 lg:grid-cols-2">
+          <div className="relative hidden bg-linear-to-br from-sky-800 via-sky-700 to-cyan-700 p-8 text-white lg:flex lg:flex-col lg:justify-between">
             <div className="absolute right-8 top-8 h-16 w-16 rounded-2xl border border-white/30 bg-white/10 backdrop-blur-sm" />
             <div className="inline-flex w-fit rounded-full border border-white/35 px-4 py-1 text-sm font-medium tracking-wide">
               Online Learning Platform
@@ -144,7 +144,7 @@ const Login = () => {
 
               <button
                 type="submit"
-                className="mt-2 h-11 w-full rounded-xl bg-gradient-to-r from-sky-600 to-cyan-600 font-semibold text-white shadow-lg shadow-sky-300/40 transition hover:from-sky-700 hover:to-cyan-700 active:scale-[0.99]"
+                className="mt-2 h-11 w-full rounded-xl bg-linear-to-r from-sky-600 to-cyan-600 font-semibold text-white shadow-lg shadow-sky-300/40 transition hover:from-sky-700 hover:to-cyan-700 active:scale-[0.99]"
               >
                 Login
               </button>

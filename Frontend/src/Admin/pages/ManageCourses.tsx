@@ -153,7 +153,7 @@ const ManageCourses = () => {
                   </td>
 
                   {/* VIDEO */}
-                  <td className="px-4 text-center">
+                  <td className="px-4 text-center py-5">
                     {course.video ? (
                       <video
                         width="140"

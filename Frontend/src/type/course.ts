@@ -7,7 +7,7 @@ export type Course = {
 
   duration: string;
   price: number;
-  rating: number;
+  // rating: number;
   level: string;
 
   video?: string;

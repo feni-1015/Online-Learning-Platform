@@ -64,9 +64,9 @@ const CoursesCard: React.FC<Props> = ({
           <p>
             <span className="font-medium">Price:</span> ₹{course.price}
           </p>
-          <p>
+          {/* <p>
             <span className="font-medium">Rating:</span> {course.rating}
-          </p>
+          </p> */}
           <p>
             <span className="font-medium">Teacher:</span> {course.teacherId?.name || "N/A"}
           </p>

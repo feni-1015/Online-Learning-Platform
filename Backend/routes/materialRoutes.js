@@ -7,7 +7,6 @@ import {
   deleteMaterial
 } from "../controllers/materialController.js";
 import authMiddleware from "../middleware/authMiddleware.js";
-import Material from "../models/Material.js";
 
 const router = express.Router();
 
@@ -23,18 +22,10 @@ router.post(
 router.get("/course/:courseId", getMaterialsByCourse);
 
 // Get all materials (optional but useful)
-router.get("/", async (req, res) => {
-  try {
-    const materials = await Material.find();
-    res.json(materials);
-  } catch (error) {
-    res.status(500).json({
-      message: error.message
-    });
-  }
-});
+router.get("/", getAllMaterials);
 
 //  DELETE material
-router.delete("/:id", deleteMaterial);
+router.delete("/:id", authMiddleware, deleteMaterial);
+router.delete("/course/:id", authMiddleware, deleteMaterial);
 
 export default router;
