@@ -66,7 +66,7 @@ const ManageCourses = () => {
   };
 
   return (
-    <div className="p-6 bg-gray-50">
+    <div className="p-6 bg-gray-50 h-[calc(100vh-100px)]">
       {/* HEADER */}
       <div className="flex flex-col md:flex-row md:items-center md:justify-between mb-6 gap-4">
         <h1 className="text-3xl font-bold text-gray-800">
@@ -85,7 +85,7 @@ const ManageCourses = () => {
       </div>
 
       {/* TABLE CONTAINER */}
-      <div className="bg-white rounded-2xl shadow-lg overflow-x-auto">
+      <div className="bg-white rounded-2xl shadow-lg overflow-x-auto h-[calc(100vh-200px)]">
         <table className="w-full text-sm">
           <thead className="bg-gray-100 text-gray-600">
             <tr>
