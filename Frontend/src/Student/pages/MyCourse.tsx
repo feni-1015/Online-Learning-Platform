@@ -1,11 +1,44 @@
 import { useEffect, useState } from "react"
 import axios from "axios"
 
+const API_BASE_URL = import.meta.env.VITE_API_URL || ""
+const DIRECT_API_BASE_URL = "http://127.0.0.1:5000"
+
+declare global {
+  interface Window {
+    Razorpay: new (options: RazorpayOptions) => {
+      open: () => void
+    }
+  }
+}
+
+type RazorpayOptions = {
+  key: string
+  amount: number
+  currency: string
+  name: string
+  description: string
+  order_id: string
+  handler: (response: {
+    razorpay_order_id: string
+    razorpay_payment_id: string
+    razorpay_signature: string
+  }) => void
+  prefill?: {
+    name?: string
+    email?: string
+  }
+  theme?: {
+    color: string
+  }
+}
+
 type Course = {
   _id: string
   title: string
   category: string
   duration: string
+  price?: number
   video?: string
   status?: string
   teacherId?: {
@@ -20,6 +53,7 @@ const StudentCourses = () => {
 
   const [selectedCourse, setSelectedCourse] = useState<Course | null>(null)
   const [form, setForm] = useState(false)
+  const [paying, setPaying] = useState(false)
 
   const [formData, setFormData] = useState({
     name: "",
@@ -37,7 +71,7 @@ const StudentCourses = () => {
         const token = localStorage.getItem("token")
 
         const res = await axios.get(
-          "http://localhost:5000/api/teacher/courses",
+          `${API_BASE_URL}/api/teacher/courses`,
           {
             headers: {
               Authorization: `Bearer ${token}`,
@@ -53,7 +87,7 @@ const StudentCourses = () => {
 
         for (const course of approved) {
           const check = await axios.get(
-            `http://localhost:5000/api/student/is-enrolled/${user._id}/${course._id}`
+            `${API_BASE_URL}/api/student/is-enrolled/${user._id}/${course._id}`
           )
 
           if (check.data.enrolled) {
@@ -89,21 +123,126 @@ const StudentCourses = () => {
     })
   }
 
-  const enrollCourse = async (courseId: string) => {
-    const token = localStorage.getItem("token")
+  const enrollCourse = async (course: Course) => {
+    if (!window.Razorpay) {
+      alert("Razorpay SDK failed to load. Refresh and try again.")
+      return
+    }
 
-    await axios.post(
-      "http://localhost:5000/api/enrollment/enroll",
-      { courseId },
-      {
-        headers: {
-          Authorization: `Bearer ${token}`,
+    const token = localStorage.getItem("token")
+    if (!token) {
+      alert("Please login again to continue payment.")
+      return
+    }
+    setPaying(true)
+
+    try {
+      const postCreateOrder = (baseUrl: string) =>
+        axios.post(
+          `${baseUrl}/api/enrollment/create-order`,
+          { courseId: course._id, formData },
+          {
+            headers: {
+              Authorization: `Bearer ${token}`,
+            },
+          }
+        )
+
+      let orderRes
+      try {
+        orderRes = await postCreateOrder(API_BASE_URL)
+      } catch (initialError: unknown) {
+        if (API_BASE_URL === "" && axios.isAxiosError(initialError) && initialError.request) {
+          orderRes = await postCreateOrder(DIRECT_API_BASE_URL)
+        } else {
+          throw initialError
+        }
+      }
+
+      const { order, key } = orderRes.data
+
+      const postVerifyPayment = (baseUrl: string, response: {
+        razorpay_order_id: string
+        razorpay_payment_id: string
+        razorpay_signature: string
+      }) =>
+        axios.post(
+          `${baseUrl}/api/enrollment/verify-payment`,
+          {
+            courseId: course._id,
+            ...response,
+            formData,
+          },
+          {
+            headers: {
+              Authorization: `Bearer ${token}`,
+            },
+          },
+        )
+
+      const options: RazorpayOptions = {
+        key,
+        amount: order.amount,
+        currency: order.currency,
+        name: "Online Learning Platform",
+        description: `Enroll in ${course.title}`,
+        order_id: order.id,
+        handler: async (response) => {
+          try {
+            try {
+              await postVerifyPayment(API_BASE_URL, response)
+            } catch (verifyError: unknown) {
+              if (API_BASE_URL === "" && axios.isAxiosError(verifyError) && verifyError.request) {
+                await postVerifyPayment(DIRECT_API_BASE_URL, response)
+              } else {
+                throw verifyError
+              }
+            }
+
+            alert("Payment successful. Enrollment completed.")
+            setEnrolledCourses((prev) => [...prev, course._id])
+            closeForm()
+          } catch (verifyError: unknown) {
+            const verifyMessage =
+              axios.isAxiosError(verifyError) &&
+              typeof verifyError.response?.data?.message === "string"
+                ? verifyError.response.data.message
+                : "Payment done, but verification failed. Contact support."
+
+            console.error("verify-payment failed:", verifyError)
+            alert(verifyMessage)
+          }
+        },
+        prefill: {
+          name: formData.name,
+          email: formData.email,
+        },
+        theme: {
+          color: "#4f46e5",
         },
       }
-    )
 
-    alert("Enrollment successful")
-    closeForm()
+      const razorpay = new window.Razorpay(options)
+      razorpay.open()
+    } catch (error: unknown) {
+      let message = "Unable to start payment"
+
+      if (axios.isAxiosError(error)) {
+        if (typeof error.response?.data?.message === "string") {
+          message = error.response.data.message
+        } else if (error.request) {
+          message =
+            `Cannot reach payment server at ${API_BASE_URL || "Vite proxy (/api -> 127.0.0.1:5000)"}. Make sure backend is running and restart frontend after config changes.`
+        } else if (error.message) {
+          message = error.message
+        }
+      }
+
+      console.error("create-order failed:", error)
+      alert(message)
+    } finally {
+      setPaying(false)
+    }
   }
 
   return (
@@ -140,9 +279,9 @@ const StudentCourses = () => {
                 <div className="h-44 bg-gray-100 flex items-center justify-center relative">
 
                   {isEnrolled ? (
-                    <video controls className="w-full h-full object-cover">
+                  <video controls className="w-full h-full object-cover">
                       <source
-                        src={`http://localhost:5000/${course.video}`}
+                        src={`${API_BASE_URL}/${course.video}`}
                         type="video/mp4"
                       />
                     </video>
@@ -244,10 +383,11 @@ const StudentCourses = () => {
             />
 
             <button
-              onClick={() => enrollCourse(selectedCourse._id)}
+              onClick={() => enrollCourse(selectedCourse)}
+              disabled={paying}
               className="w-full bg-indigo-600 text-white py-2 rounded-xl hover:bg-indigo-700"
             >
-              Submit Enrollment
+              {paying ? "Processing..." : `Pay & Enroll (INR ${selectedCourse.price ?? 0})`}
             </button>
 
             <button
