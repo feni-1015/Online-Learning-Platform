@@ -1,4 +1,4 @@
-import { ReactNode } from "react"
+import type { ReactNode } from "react"
 
 interface Props {
   title: string
@@ -37,7 +37,7 @@ const TeacherCard = ({ title, value, icon, trend }: Props) => {
 
       </div>
 
-      <div className="mt-4 h-1 w-12 bg-gradient-to-r from-indigo-500 to-purple-500 rounded-full"></div>
+      <div className="mt-4 h-1 w-12 bg-linear-to-r from-indigo-500 to-purple-500 rounded-full"></div>
 
     </div>
   )

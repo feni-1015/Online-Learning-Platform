@@ -1,23 +1,21 @@
 @import "tailwindcss";
 
-#CourseCard::-webkit-scrollbar {
+html,
+body,
+#root {
+    min-height: 100%;
+}
+
+body {
+    @apply bg-slate-50 text-slate-900 antialiased;
+}
+
+/* Hide scrollbars for dashboard scroll regions while keeping scroll behavior. */
+.no-scrollbar::-webkit-scrollbar {
     display: none;
 }
-#courses::-webkit-scrollbar {
-    display: none;
-}
-#courseForm::-webkit-scrollbar {
-    display: none;
-}
-#teacherCourse::-webkit-scrollbar {
-    display: none;
-}
-#studentCourses::-webkit-scrollbar {
-    display: none;
-}
-#nav::-webkit-scrollbar {
-    display: none;
-}
-#studentNavbar::-webkit-scrollbar {
-    display: none;
+
+.no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
 }

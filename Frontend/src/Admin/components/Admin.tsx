@@ -1,4 +1,4 @@
-import { Bell, LogOut } from "lucide-react"
+import { Bell, LogOut, Menu } from "lucide-react"
 import { Routes, Route, useNavigate } from "react-router-dom"
 
 import Reports from "../pages/Reports"
@@ -6,8 +6,11 @@ import Dashboard from "../pages/Dashboard"
 import User from "../pages/User"
 import ManageCourses from "../pages/ManageCourses"
 
-const Admin = () => {
+interface AdminProps {
+  onMenuClick: () => void
+}
 
+const Admin = ({ onMenuClick }: AdminProps) => {
   const navigate = useNavigate()
 
   const handleLogout = () => {
@@ -17,48 +20,46 @@ const Admin = () => {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50 w-full">
-
-      {/* Navbar */}
-      <nav className="sticky top-0 z-50 bg-gray-900 border-b border-gray-800 px-6 py-4 flex items-center justify-between text-gray-200">
-        <h3 className="font-semibold text-lg text-white">
-          Admin Dashboard
-        </h3>
-
-        <div className="flex items-center gap-4">
-
-          <div className="relative p-2 rounded-full hover:bg-gray-100 cursor-pointer transition">
-            <Bell size={20} className="text-gray-300 hover:text-white transition" />
-            {/* <span className="absolute top-1 right-1 w-2 h-2 bg-red-500 rounded-full"></span> */}
+    <main className="w-full min-w-0 bg-gray-50">
+      <nav className="sticky top-0 z-20 border-b border-slate-800 bg-slate-900/95 backdrop-blur">
+        <div className="container mx-auto flex items-center justify-between gap-3 px-4 py-3 md:px-6">
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={onMenuClick}
+              className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-slate-700 text-slate-200 transition hover:bg-slate-800 md:hidden"
+              aria-label="Open menu"
+            >
+              <Menu size={20} />
+            </button>
+            <h3 className="text-base font-semibold text-white sm:text-lg">Admin Dashboard</h3>
           </div>
 
-          <button
-            onClick={handleLogout}
-            className="flex items-center gap-2 px-4 py-2 bg-red-500/90 text-white text-sm rounded-xl hover:bg-red-600 active:scale-95 transition"
-          >
-            <LogOut size={18} />
-            Logout
-          </button>
+          <div className="flex items-center gap-3">
+            <button className="rounded-full p-2 text-slate-300 transition hover:bg-slate-800 hover:text-white">
+              <Bell size={20} />
+            </button>
 
+            <button
+              onClick={handleLogout}
+              className="inline-flex min-h-10 items-center gap-2 rounded-xl bg-rose-500 px-4 py-2 text-sm font-medium text-white transition hover:bg-rose-600"
+            >
+              <LogOut size={18} />
+              <span className="hidden sm:inline">Logout</span>
+            </button>
+          </div>
         </div>
-
       </nav>
 
-      {/* Page Content */}
-      <div id="nav" className="p-6 h-[calc(100vh-150px)]">
-
+      <div className="container mx-auto px-4 py-4 md:px-6 md:py-6">
         <Routes>
-
           <Route path="/" element={<Dashboard />} />
           <Route path="/user" element={<User />} />
           <Route path="/reports" element={<Reports />} />
           <Route path="/courses" element={<ManageCourses />} />
-
         </Routes>
-
       </div>
-
-    </div>
+    </main>
   )
 }
 

@@ -3,7 +3,6 @@ import { getStudentDashboard } from "../../services/studentAPI"
 import { useEffect, useState } from "react"
 
 const Dashboard = () => {
-
   const [stats, setStats] = useState({
     enrolledCourses: 0,
     completedCourses: 0,
@@ -15,20 +14,12 @@ const Dashboard = () => {
     const fetchData = async () => {
       try {
         setLoading(true)
-
         const userData = localStorage.getItem("user")
-
-        if (!userData) {
-          console.log("User not found")
-          return
-        }
+        if (!userData) return
 
         const user = JSON.parse(userData)
-        
         const data = await getStudentDashboard(user._id)
-
         setStats(data)
-
       } catch (err) {
         console.log(err)
       } finally {
@@ -40,110 +31,68 @@ const Dashboard = () => {
   }, [])
 
   return (
-    <div className="p-6 space-y-8 bg-gray-50 min-h-screen">
-
-      {/* HERO */}
-      <div className="bg-linear-to-r from-indigo-600 to-purple-600 text-white p-6 rounded-2xl shadow-md">
-        <h1 className="text-2xl font-bold">Welcome Back 👋</h1>
-        <p className="text-sm text-white/80 mt-1">
+    <div className="space-y-5 md:space-y-7">
+      <section className="rounded-2xl bg-linear-to-r from-indigo-600 to-sky-600 p-5 text-white shadow-md md:p-7">
+        <h1 className="text-2xl font-bold sm:text-3xl">Welcome Back</h1>
+        <p className="mt-2 max-w-xl text-sm text-white/90 sm:text-base">
           Continue your learning journey and complete your goals today.
         </p>
-      </div>
+      </section>
 
-      {/* STATS */}
       {loading ? (
-        <p className="text-gray-500">Loading dashboard...</p>
+        <p className="text-sm text-gray-500">Loading dashboard...</p>
       ) : (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+        <section className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
           <StudentCard title="Enrolled Courses" value={stats.enrolledCourses} />
           <StudentCard title="Completed Courses" value={stats.completedCourses} />
           <StudentCard title="Hours Studied" value={stats.hoursStudied} />
-        </div>
+        </section>
       )}
 
-      {/* MAIN GRID */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-
-        {/* CONTINUE LEARNING (UPDATED) */}
-        <div className="lg:col-span-2 bg-white rounded-2xl shadow-sm border p-5">
-
-          <h2 className="text-lg font-semibold mb-5">
-            Continue Learning 📚
-          </h2>
+      <section className="grid grid-cols-1 gap-5 xl:grid-cols-3">
+        <div className="xl:col-span-2 rounded-2xl border border-gray-200 bg-white p-4 shadow-sm md:p-5">
+          <h2 className="mb-4 text-lg font-semibold text-gray-800">Continue Learning</h2>
 
           <div className="space-y-4">
-
-            {/* COURSE CARD */}
-            <div className="p-4 border rounded-xl transition-all duration-300 hover:shadow-lg hover:-translate-y-1 cursor-pointer">
-
-              <div className="flex justify-between items-center">
-                <h3 className="font-medium text-gray-800">
-                  React Basics
-                </h3>
+            <div className="cursor-pointer rounded-xl border border-gray-200 p-4 transition-all duration-300 hover:-translate-y-0.5 hover:shadow-md">
+              <div className="flex items-center justify-between gap-3">
+                <h3 className="font-medium text-gray-800">React Basics</h3>
                 <span className="text-sm text-gray-500">60%</span>
               </div>
-
-              <div className="w-full bg-gray-200 h-2 rounded-full mt-3 overflow-hidden">
-                <div className="w-[60%] h-2 bg-indigo-600 rounded-full transition-all duration-300"></div>
+              <div className="mt-3 h-2 w-full overflow-hidden rounded-full bg-gray-200">
+                <div className="h-2 w-[60%] rounded-full bg-indigo-600" />
               </div>
-
-              <p className="text-xs text-gray-500 mt-2">
-                Keep going — you're halfway there 🚀
-              </p>
-
+              <p className="mt-2 text-xs text-gray-500">Keep going, you are halfway there.</p>
             </div>
 
-            {/* COURSE CARD */}
-            <div className="p-4 border rounded-xl transition-all duration-300 hover:shadow-lg hover:-translate-y-1 cursor-pointer">
-
-              <div className="flex justify-between items-center">
-                <h3 className="font-medium text-gray-800">
-                  JavaScript Fundamentals
-                </h3>
+            <div className="cursor-pointer rounded-xl border border-gray-200 p-4 transition-all duration-300 hover:-translate-y-0.5 hover:shadow-md">
+              <div className="flex items-center justify-between gap-3">
+                <h3 className="font-medium text-gray-800">JavaScript Fundamentals</h3>
                 <span className="text-sm text-gray-500">80%</span>
               </div>
-
-              <div className="w-full bg-gray-200 h-2 rounded-full mt-3 overflow-hidden">
-                <div className="w-[80%] h-2 bg-green-500 rounded-full"></div>
+              <div className="mt-3 h-2 w-full overflow-hidden rounded-full bg-gray-200">
+                <div className="h-2 w-[80%] rounded-full bg-emerald-500" />
               </div>
-
-              <p className="text-xs text-gray-500 mt-2">
-                Almost finished 🔥
-              </p>
-
+              <p className="mt-2 text-xs text-gray-500">Almost finished.</p>
             </div>
-
           </div>
-
         </div>
 
-        {/* QUICK ACTIONS */}
-        <div className="bg-white rounded-2xl shadow-sm border p-5">
-
-          <h2 className="text-lg font-semibold mb-4">
-            Quick Actions ⚡
-          </h2>
-
+        <div className="rounded-2xl border border-gray-200 bg-white p-4 shadow-sm md:p-5">
+          <h2 className="mb-4 text-lg font-semibold text-gray-800">Quick Actions</h2>
           <div className="space-y-3">
-
-            <button className="w-full px-4 py-3 bg-indigo-600 text-white rounded-xl hover:bg-indigo-700 hover:shadow-md transition">
+            <button className="min-h-11 w-full rounded-xl bg-indigo-600 px-4 py-3 text-sm font-medium text-white transition hover:bg-indigo-700">
               Browse Courses
             </button>
-
-            <button className="w-full px-4 py-3 bg-gray-100 text-gray-800 rounded-xl hover:bg-gray-200 hover:shadow-sm transition">
+            <button className="min-h-11 w-full rounded-xl bg-gray-100 px-4 py-3 text-sm font-medium text-gray-800 transition hover:bg-gray-200">
               My Courses
             </button>
-
-            <button className="w-full px-4 py-3 bg-gray-100 text-gray-800 rounded-xl hover:bg-gray-200 hover:shadow-sm transition">
+            <button className="min-h-11 w-full rounded-xl bg-gray-100 px-4 py-3 text-sm font-medium text-gray-800 transition hover:bg-gray-200">
               View Certificates
             </button>
-
           </div>
-
         </div>
-
-      </div>
-
+      </section>
     </div>
   )
 }

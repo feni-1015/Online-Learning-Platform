@@ -205,36 +205,36 @@ const UploadMaterial = () => {
   /* ---------------- UI ---------------- */
 
   return (
-    <div className="min-h-screen bg-gray-50 p-6 flex justify-center">
-      <div className="w-full max-w-4xl bg-white shadow-xl rounded-2xl p-6">
+    <div className="flex justify-center">
+      <div className="w-full max-w-4xl rounded-2xl border border-gray-200 bg-white p-3 shadow-xl sm:p-6">
 
-        <div className="flex items-center gap-2 mb-6">
+        <div className="mb-6 flex items-center gap-2">
           <BookOpen className="text-blue-600" />
-          <h2 className="text-2xl font-semibold">Teacher Material Upload</h2>
+          <h2 className="text-xl font-semibold sm:text-2xl">Teacher Material Upload</h2>
         </div>
 
         {/* FORM */}
-        <div className="grid gap-3">
+        <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
 
           <input
             type="text"
             placeholder="Material Title"
             value={title}
             onChange={(e) => setTitle(e.target.value)}
-            className="border p-3 rounded-lg"
+            className="min-h-11 w-full rounded-lg border p-3 md:col-span-1"
           />
 
           <textarea
             placeholder="Description"
             value={description}
             onChange={(e) => setDescription(e.target.value)}
-            className="border p-3 rounded-lg"
+            className="min-h-28 w-full rounded-lg border p-3 md:col-span-1"
           />
 
           <select
             value={courseId}
             onChange={(e) => setCourseId(e.target.value)}
-            className="border p-3 rounded-lg"
+            className="min-h-11 w-full rounded-lg border p-3 md:col-span-2"
           >
             <option value="">Select Course</option>
             {courses.map((c) => (
@@ -252,24 +252,25 @@ const UploadMaterial = () => {
             }}
             onDragLeave={() => setDragActive(false)}
             onDrop={handleDrop}
-            className={`border-2 border-dashed p-6 flex flex-col text-center justify-center rounded-xl ${
+            className={`flex flex-col justify-center rounded-xl border-2 border-dashed p-4 text-center sm:p-6 md:col-span-2 ${
               dragActive ? "border-blue-500 bg-blue-50" : "border-gray-300"
             }`}
           >
             <UploadCloud className="mx-auto mb-2" />
-            <p>Upload PDF here</p>
+            <p className="text-sm text-gray-600">Upload PDF here</p>
 
             <input
               type="file"
               accept="application/pdf"
               onChange={(e) => setPdf(e.target.files?.[0] || null)}
+              className="mt-2 w-full text-sm file:mr-3 file:rounded-md file:border-0 file:bg-slate-100 file:px-3 file:py-2 file:text-slate-700"
             />
           </div>
 
           <button
             onClick={handleUpload}
             disabled={loading}
-            className="bg-blue-600 text-white p-3 rounded-lg"
+            className="min-h-11 w-full rounded-lg bg-blue-600 p-3 text-white transition hover:bg-blue-700 disabled:opacity-70 md:col-span-2"
           >
             {loading ? "Uploading..." : "Upload Material"}
           </button>
@@ -277,7 +278,7 @@ const UploadMaterial = () => {
 
         {/* LIST */}
         <div className="mt-10">
-          <div className="mb-4 flex items-center justify-between">
+          <div className="mb-4 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
             <h3 className="text-lg font-semibold">Uploaded Materials</h3>
             <span className="rounded-full bg-blue-50 px-3 py-1 text-xs font-semibold text-blue-700">
               {(materials ?? []).length} items

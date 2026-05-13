@@ -25,45 +25,32 @@ const StudentCourses = () => {
     name: "",
     email: "",
     goal: "",
-    message: "",
+    message: ""
   })
 
   useEffect(() => {
     const fetchData = async () => {
       try {
         setLoading(true)
-
         const user = JSON.parse(localStorage.getItem("user") || "{}")
         const token = localStorage.getItem("token")
 
-        const res = await axios.get(
-          "http://localhost:5000/api/teacher/courses",
-          {
-            headers: {
-              Authorization: `Bearer ${token}`,
-            },
-          }
-        )
+        const res = await axios.get("http://localhost:5000/api/teacher/courses", {
+          headers: { Authorization: `Bearer ${token}` }
+        })
 
-        const approved = res.data.filter(
-          (course: Course) => course.status === "approved"
-        )
-
+        const approved = res.data.filter((course: Course) => course.status === "approved")
         const enrolledList: string[] = []
 
         for (const course of approved) {
           const check = await axios.get(
             `http://localhost:5000/api/student/is-enrolled/${user._id}/${course._id}`
           )
-
-          if (check.data.enrolled) {
-            enrolledList.push(course._id)
-          }
+          if (check.data.enrolled) enrolledList.push(course._id)
         }
 
         setCourses(approved)
         setEnrolledCourses(enrolledList)
-
       } finally {
         setLoading(false)
       }
@@ -85,7 +72,7 @@ const StudentCourses = () => {
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     setFormData({
       ...formData,
-      [e.target.name]: e.target.value,
+      [e.target.name]: e.target.value
     })
   }
 
@@ -97,8 +84,8 @@ const StudentCourses = () => {
       { courseId },
       {
         headers: {
-          Authorization: `Bearer ${token}`,
-        },
+          Authorization: `Bearer ${token}`
+        }
       }
     )
 
@@ -107,161 +94,92 @@ const StudentCourses = () => {
   }
 
   return (
-    <div className="p-6 space-y-6 bg-gray-50 min-h-screen">
+    <div className="space-y-5 md:space-y-6">
+      <header>
+        <h1 className="text-2xl font-bold text-gray-900 sm:text-3xl">Explore Courses</h1>
+        <p className="text-sm text-gray-500">Learn new skills and grow your career</p>
+      </header>
 
-      {/* HEADER */}
-      <div>
-        <h1 className="text-2xl font-bold text-gray-900">
-          Explore Courses 📚
-        </h1>
-        <p className="text-gray-500 text-sm">
-          Learn new skills and grow your career
-        </p>
-      </div>
-
-      {/* LOADING */}
       {loading ? (
-        <p className="text-gray-500">Loading courses...</p>
+        <p className="text-sm text-gray-500">Loading courses...</p>
       ) : courses.length === 0 ? (
-        <p className="text-gray-500">No courses available yet.</p>
+        <p className="text-sm text-gray-500">No courses available yet.</p>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-
+        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 2xl:grid-cols-3">
           {courses.map((course) => {
             const isEnrolled = enrolledCourses.includes(course._id)
 
             return (
-              <div
+              <article
                 key={course._id}
-                className="group bg-white border rounded-2xl overflow-hidden shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-300 cursor-pointer"
+                className="group flex h-full flex-col overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-xl"
               >
-
-                {/* VIDEO / PREVIEW */}
-                <div className="h-44 bg-gray-100 flex items-center justify-center relative">
-
+                <div className="relative flex h-44 items-center justify-center bg-gray-100 sm:h-48">
                   {isEnrolled ? (
-                    <video controls className="w-full h-full object-cover">
-                      <source
-                        src={`http://localhost:5000/${course.video}`}
-                        type="video/mp4"
-                      />
+                    <video controls className="h-full w-full object-cover">
+                      <source src={`http://localhost:5000/${course.video}`} type="video/mp4" />
                     </video>
                   ) : (
-                    <span className="text-gray-500 text-sm">
-                      🔒 Enroll to access content
-                    </span>
+                    <span className="px-4 text-center text-sm text-gray-500">Enroll to access content</span>
                   )}
 
-                  {/* badge */}
-                  <span className={`absolute top-3 right-3 text-xs px-3 py-1 rounded-full ${
-                    isEnrolled
-                      ? "bg-green-100 text-green-600"
-                      : "bg-yellow-100 text-yellow-600"
-                  }`}>
+                  <span
+                    className={`absolute right-3 top-3 rounded-full px-3 py-1 text-xs font-medium ${
+                      isEnrolled ? "bg-green-100 text-green-700" : "bg-yellow-100 text-yellow-700"
+                    }`}
+                  >
                     {isEnrolled ? "Enrolled" : "Locked"}
                   </span>
-
                 </div>
 
-                {/* CONTENT */}
-                <div className="p-4 space-y-2">
+                <div className="flex grow flex-col p-4">
+                  <h2 className="line-clamp-2 text-lg font-semibold text-gray-900">{course.title}</h2>
+                  <p className="mt-1 text-sm text-gray-500">{course.category}</p>
+                  <p className="mt-1 text-xs text-gray-500">Teacher: {course.teacherId?.name || "N/A"}</p>
+                  <p className="mt-1 text-xs text-gray-400">Duration: {course.duration}</p>
 
-                  <h2 className="text-lg font-semibold text-gray-900">
-                    {course.title}
-                  </h2>
-
-                  <p className="text-sm text-gray-500">
-                    {course.category}
-                  </p>
-
-                  <p className="text-xs text-gray-500">
-                    👨‍🏫 {course.teacherId?.name}
-                  </p>
-
-                  <p className="text-xs text-gray-400">
-                    ⏱ {course.duration}
-                  </p>
-
-                  {/* BUTTON */}
                   {isEnrolled ? (
-                    <button className="w-full mt-3 py-2 rounded-xl bg-green-500 text-white">
+                    <button className="mt-4 min-h-11 w-full rounded-xl bg-emerald-500 px-4 py-2 text-sm font-medium text-white">
                       Continue Learning
                     </button>
                   ) : (
                     <button
                       onClick={() => handleEnrollClick(course)}
-                      className="w-full mt-3 py-2 rounded-xl bg-indigo-600 text-white hover:bg-indigo-700 transition"
+                      className="mt-4 min-h-11 w-full rounded-xl bg-indigo-600 px-4 py-2 text-sm font-medium text-white transition hover:bg-indigo-700"
                     >
                       Enroll Now
                     </button>
                   )}
-
                 </div>
-
-              </div>
+              </article>
             )
           })}
-
         </div>
       )}
 
-      {/* MODAL */}
       {form && selectedCourse && (
-        <div className="fixed inset-0 bg-black/50 flex justify-center items-center">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
+          <div className="w-full max-w-lg space-y-3 rounded-2xl bg-white p-5 shadow-xl sm:p-6">
+            <h2 className="text-xl font-semibold text-gray-900">Enroll in {selectedCourse.title}</h2>
 
-          <div className="bg-white p-6 rounded-2xl w-105 space-y-3">
-
-            <h2 className="text-xl font-semibold">
-              Enroll in {selectedCourse.title}
-            </h2>
-
-            <input
-              name="name"
-              placeholder="Name"
-              onChange={handleChange}
-              className="w-full p-2 border rounded-lg"
-            />
-
-            <input
-              name="email"
-              placeholder="Email"
-              onChange={handleChange}
-              className="w-full p-2 border rounded-lg"
-            />
-
-            <input
-              name="goal"
-              placeholder="Goal"
-              onChange={handleChange}
-              className="w-full p-2 border rounded-lg"
-            />
-
-            <textarea
-              name="message"
-              placeholder="Message"
-              onChange={handleChange}
-              className="w-full p-2 border rounded-lg"
-            />
+            <input name="name" placeholder="Name" onChange={handleChange} className="min-h-11 w-full rounded-lg border border-gray-300 px-3" />
+            <input name="email" placeholder="Email" onChange={handleChange} className="min-h-11 w-full rounded-lg border border-gray-300 px-3" />
+            <input name="goal" placeholder="Goal" onChange={handleChange} className="min-h-11 w-full rounded-lg border border-gray-300 px-3" />
+            <textarea name="message" placeholder="Message" onChange={handleChange} className="w-full rounded-lg border border-gray-300 p-3" />
 
             <button
               onClick={() => enrollCourse(selectedCourse._id)}
-              className="w-full bg-indigo-600 text-white py-2 rounded-xl hover:bg-indigo-700"
+              className="min-h-11 w-full rounded-xl bg-indigo-600 px-4 py-2 text-white transition hover:bg-indigo-700"
             >
               Submit Enrollment
             </button>
 
-            <button
-              onClick={closeForm}
-              className="w-full bg-gray-200 py-2 rounded-xl"
-            >
+            <button onClick={closeForm} className="min-h-11 w-full rounded-xl bg-gray-200 px-4 py-2 text-gray-800">
               Cancel
             </button>
-
           </div>
-
         </div>
       )}
-
     </div>
   )
 }

@@ -83,10 +83,10 @@ const CreateCourse = () => {
   };
 
   return (
-    <div className="flex items-center justify-center ">
-      <div className="w-full max-w-4xl bg-white rounded-3xl shadow-2xl overflow-hidden">
+    <div className="flex items-center justify-center">
+      <div className="w-full max-w-4xl overflow-hidden rounded-3xl border border-gray-200 bg-white shadow-xl">
         {/* HEADER */}
-        <div className="bg-linear-to-r from-blue-600 to-indigo-600 p-6 text-white">
+        <div className="bg-linear-to-r from-blue-600 to-indigo-600 p-5 text-white md:p-6">
           <h1 className="text-2xl md:text-3xl font-bold">
             Create New Course
           </h1>
@@ -96,7 +96,7 @@ const CreateCourse = () => {
         </div>
 
         {/* FORM */}
-        <form onSubmit={handleSubmit} className="p-6 md:p-10">
+        <form onSubmit={handleSubmit} className="p-4 sm:p-6 md:p-8">
           {/* VIDEO */}
           <div className="mb-6">
             <label className="text-sm font-semibold text-gray-700">
@@ -106,7 +106,7 @@ const CreateCourse = () => {
               type="file"
               accept="video/*"
               onChange={(e) => setVideo(e.target.files?.[0] || null)}
-              className="mt-2 w-full border rounded-xl p-3 bg-gray-50"
+              className="mt-2 min-h-11 w-full rounded-xl border bg-gray-50 p-3"
             />
           </div>
 
@@ -116,7 +116,7 @@ const CreateCourse = () => {
               name="title"
               placeholder="Course Title"
               onChange={handleChange}
-              className="border rounded-xl p-3 focus:ring-2 focus:ring-blue-400 outline-none"
+              className="min-h-11 rounded-xl border p-3 outline-none focus:ring-2 focus:ring-blue-400"
               required
             />
 
@@ -124,7 +124,7 @@ const CreateCourse = () => {
               name="category"
               placeholder="Category"
               onChange={handleChange}
-              className="border rounded-xl p-3 focus:ring-2 focus:ring-blue-400 outline-none"
+              className="min-h-11 rounded-xl border p-3 outline-none focus:ring-2 focus:ring-blue-400"
               required
             />
 
@@ -132,7 +132,7 @@ const CreateCourse = () => {
               name="teacher"
               placeholder="Teacher Name"
               onChange={handleChange}
-              className="border rounded-xl p-3 focus:ring-2 focus:ring-blue-400 outline-none"
+              className="min-h-11 rounded-xl border p-3 outline-none focus:ring-2 focus:ring-blue-400"
               required
             />
 
@@ -140,14 +140,14 @@ const CreateCourse = () => {
               name="level"
               placeholder="Level (Beginner / Advanced)"
               onChange={handleChange}
-              className="border rounded-xl p-3 focus:ring-2 focus:ring-blue-400 outline-none"
+              className="min-h-11 rounded-xl border p-3 outline-none focus:ring-2 focus:ring-blue-400"
             />
 
             <input
               name="duration"
               placeholder="Duration (e.g. 10h)"
               onChange={handleChange}
-              className="border rounded-xl p-3 focus:ring-2 focus:ring-blue-400 outline-none"
+              className="min-h-11 rounded-xl border p-3 outline-none focus:ring-2 focus:ring-blue-400"
               required
             />
 {/* 
@@ -156,7 +156,7 @@ const CreateCourse = () => {
               type="number"
               placeholder="Rating"
               onChange={handleChange}
-              className="border rounded-xl p-3 focus:ring-2 focus:ring-blue-400 outline-none"
+              className="min-h-11 rounded-xl border p-3 outline-none focus:ring-2 focus:ring-blue-400"
               required
             /> */}
 
@@ -177,7 +177,7 @@ const CreateCourse = () => {
               onChange={(e) =>
                 setFormData({ ...formData, description: e.target.value })
               }
-              className="w-full border rounded-xl p-3 h-32 focus:ring-2 focus:ring-blue-400 outline-none"
+              className="h-32 w-full rounded-xl border p-3 outline-none focus:ring-2 focus:ring-blue-400"
             />
           </div>
 
@@ -185,7 +185,7 @@ const CreateCourse = () => {
           <div className="mt-8 flex justify-center">
             <button
               type="submit"
-              className="bg-linear-to-r from-green-500 to-emerald-600 text-white px-6 py-3 rounded-xl font-semibold hover:scale-105 transition-transform"
+              className="min-h-11 rounded-xl bg-linear-to-r from-green-500 to-emerald-600 px-6 py-3 font-semibold text-white transition-transform hover:scale-105"
             >
               Publish Course
             </button>
